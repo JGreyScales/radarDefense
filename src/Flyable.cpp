@@ -559,84 +559,118 @@ float Flyable::calculateImpulseAcceleration(float mass, float thrust) {
 	return thrust / mass;
 }
 
-Vector2 Flyable::calculateOptimalFlightPath(MapIcon * target, float deltaTime) {
-    Vector3 targetPos;
-    if (target) {
+Vector2 Flyable::calculateOptimalFlightPath(MapIcon* target, float deltaTime) {
+    // --- 1. Target Acquisition ---
+    Vector3 targetPos = lastKnownTargetPos;
+    if (target != nullptr) {
         targetPos = Vector3(target->get_x(), target->get_y(), target->get_z());
         lastKnownTargetPos = targetPos;
-    } else {
-        targetPos = lastKnownTargetPos;
     }
 
-    float currentSpeed = (float)get_speed();
-    float optSpeed = (float)optimalTurnSpeed;
-
-    // --- 1. Turn Rate Limit ---
+    // --- 2. Turn Authority & Limits ---
+    float currentSpeed = static_cast<float>(get_speed());
+    float optSpeed = static_cast<float>(optimalTurnSpeed);
     float turnAuthority = 1.0f;
-    if (optSpeed > 0.0f) {
-        float ratio = currentSpeed / optSpeed;
-        turnAuthority = (currentSpeed < optSpeed) ? ratio : (1.0f / ratio);
-    }
-    turnAuthority = Math::clamp(turnAuthority, 0.1f, 1.0f);
-    float maxTurnStep = Math::deg_to_rad((float)turnRate * turnAuthority) * deltaTime;
 
-    // --- 2. Coordinate Math ---
+    if (optSpeed > 0.1f) {
+        if (currentSpeed <= optSpeed) {
+            turnAuthority = currentSpeed / optSpeed;
+        } else {
+            float speedRatio = currentSpeed / optSpeed;
+            turnAuthority = 1.0f / (speedRatio * speedRatio); 
+        }
+    }
+    
+    turnAuthority = Math::clamp(turnAuthority, 0.05f, 1.0f); 
+    
+    float maxTurnRatePerSec = Math::deg_to_rad(static_cast<float>(turnRate) * turnAuthority);
+    float maxTurnStep = maxTurnRatePerSec * deltaTime;
+
+    // --- 3. Spatial Math & Distances (In Kilometers) ---
     float dx = targetPos.x - get_x();
     float dy = targetPos.y - get_y();
-    float dz = targetPos.z - get_z();
     float groundDist = Math::sqrt(dx * dx + dy * dy);
 
-    // --- 3. Altitude & Lofting ---
+	// --- 4. Altitude & Lofting Profile (Smoothly Faded for KM) ---
     float targetZ = targetPos.z;
-    if (this->despawnIfCantHitTarget && groundDist > 1500.0f) {
-        float maxLoft = (maximumAltitude > 0) ? (float)maximumAltitude * 0.8f : 5000.0f;
-        targetZ += Math::min(groundDist * targetElevation, maxLoft);
+    float maxAltKm = static_cast<float>(maximumAltitude);
+    
+    if (despawnIfCantHitTarget) {
+        // Define our operational envelope ranges in kilometers
+        const float loftStartFadeDist = 5.5f; // Distance where we start dropping out of loft
+        const float loftEndFadeDist = 2.5f;   // Distance where loft is completely disabled
+        
+        if (groundDist > loftEndFadeDist) {
+            // Calculate baseline loft
+            float maxLoft = (maximumAltitude > 0) ? (maxAltKm * 0.8f) : 5.0f;
+            float rawLoft = Math::min(groundDist * targetElevation, maxLoft);
+            
+            // Calculate a fading factor (1.0 at long range, scaling down to 0.0 as we get close)
+            float loftFactor = 1.0f;
+            if (groundDist < loftStartFadeDist) {
+                float rangeDenominator = loftStartFadeDist - loftEndFadeDist;
+                loftFactor = (groundDist - loftEndFadeDist) / rangeDenominator;
+            }
+            
+            targetZ += rawLoft * loftFactor;
+        }
     }
 
     if (maximumAltitude > 0) {
-        targetZ = Math::min(targetZ, (float)maximumAltitude - 20.0f); 
+        // 20 meters safety buffer = 0.02 km
+        targetZ = Math::min(targetZ, maxAltKm - 0.02f); 
     }
-    float finalDz = targetZ - get_z();
+    float dz = targetZ - get_z();
 
-    // --- 4. Directional Logic ---
+    // --- 5. Angle Targeting ---
     float desiredYaw = Math::atan2(dy, dx); 
-    // Damping pitch when close horizontally prevents the "nose-up" jitter
-    float smoothGroundDist = Math::max(groundDist, 50.0f); 
+    // 50 meters safety buffer = 0.05 km (prevents divide-by-zero when directly over target)
+    float smoothGroundDist = Math::max(groundDist, 0.05f); 
     float desiredPitch = Math::atan2(dz, smoothGroundDist);
 
     float currentYaw = Math::deg_to_rad(get_direction());
     float currentPitch = Math::deg_to_rad(get_pitch());
 
-    // --- 5. Error Calculation ---
-    float yawError = desiredYaw - currentYaw;
-    while (yawError > Math_PI) yawError -= 2.0f * Math_PI;
-    while (yawError < -Math_PI) yawError += 2.0f * Math_PI;
+    // Helper lambda to keep angles within [-PI, PI] range
+    auto wrapAngle = [](float angle) {
+        while (angle > Math_PI) angle -= 2.0f * Math_PI;
+        while (angle < -Math_PI) angle += 2.0f * Math_PI;
+        return angle;
+    };
 
-    float pitchError = desiredPitch - currentPitch;
+    // --- 6. Error Calculation ---
+    float yawError = wrapAngle(desiredYaw - currentYaw);
+    float pitchError = wrapAngle(desiredPitch - currentPitch);
 
-    // --- 6. PID Implementation ---
-    // YAW
-    if ((yawError > 0 && prevYawError < 0) || (yawError < 0 && prevYawError > 0)) yawIntegral = 0;
+    // --- 7. Yaw PID Controller ---
+    if (yawError * prevYawError <= 0.0f) {
+        yawIntegral = 0.0f;
+    }
     yawIntegral = Math::clamp(yawIntegral + (yawError * deltaTime), -PID_int_term_limit, PID_int_term_limit);
+    
     float yawDeriv = (yawError - prevYawError) / deltaTime;
     float yawOutput = (PID_prop_term * yawError) + (PID_int_term * yawIntegral) + (PID_der_term * yawDeriv);
     prevYawError = yawError;
 
-	
-    // PITCH
-    if ((pitchError > 0 && prevPitchError < 0) || (pitchError < 0 && prevPitchError > 0)) pitchIntegral = 0;
-    pitchIntegral = Math::clamp(pitchIntegral + (pitchError * deltaTime), -PID_int_term_limit, PID_int_term_limit);
-    float pitchDeriv = (pitchError - prevPitchError) / deltaTime;
-    float pitchOutput = (PID_prop_term * pitchError) + (PID_int_term * pitchIntegral) + (PID_der_term * pitchDeriv);
-    prevPitchError = pitchError;
+    // --- 8. Pitch PID Controller (Derivative on Measurement) ---
+    float pitchDelta = wrapAngle(currentPitch - prevActualPitch);
+    float pitchRateOfChange = pitchDelta / deltaTime;
+    prevActualPitch = currentPitch; 
 
+    if (Math::abs(pitchError) > 0.2f) { 
+        pitchIntegral = 0.0f;
+    } else {
+        pitchIntegral = Math::clamp(pitchIntegral + (pitchError * deltaTime), -PID_int_term_limit, PID_int_term_limit);
+    }
 
-    // --- 7. Deadzone and Clamp ---
-    if (Math::abs(yawError) < 0.001f) yawOutput = 0;
-    if (Math::abs(pitchError) < 0.001f) pitchOutput = 0;
+    float targetPitchRate = Math::clamp(PID_prop_term * pitchError, -maxTurnRatePerSec, maxTurnRatePerSec);
+    float pitchOutput = targetPitchRate + (PID_int_term * pitchIntegral) - (PID_der_term * pitchRateOfChange);
+    
+    prevPitchError = pitchError; 
 
-	UtilityFunctions::print("Target: ", targetPos, " Current Yaw: ", currentYaw, " Error: ", yawError);
-	UtilityFunctions::print("Target: ", targetPos, " Current Pitch: ", currentPitch, " Error: ", pitchError);
+    // --- 9. Deadzones & Output Clamp ---
+    if (Math::abs(yawError) < 0.001f) yawOutput = 0.0f;
+    if (Math::abs(pitchError) < 0.001f) pitchOutput = 0.0f;
 
     return Vector2(
         Math::clamp(yawOutput, -maxTurnStep, maxTurnStep),

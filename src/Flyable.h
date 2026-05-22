@@ -43,6 +43,7 @@ private:
     float PID_der_term;
     float integralErrorSum;
     float targetElevation;
+    float prevActualPitch;
 
     float proximityFuzeRadiusM;
 
