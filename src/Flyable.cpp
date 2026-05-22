@@ -560,6 +560,8 @@ float Flyable::calculateImpulseAcceleration(float mass, float thrust) {
 }
 
 Vector2 Flyable::calculateOptimalFlightPath(MapIcon* target, float deltaTime) {
+	// alt (z) is in KM
+	// x y are in M
     // --- 1. Target Acquisition ---
     Vector3 targetPos = lastKnownTargetPos;
     if (target != nullptr) {
