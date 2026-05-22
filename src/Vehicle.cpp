@@ -159,6 +159,10 @@ String Vehicle::get_display_content() {
 	return mapIconContent;
 }
 
+int godot::Vehicle::get_team_id() {
+	return this->teamID;
+}
+
 bool godot::Vehicle::get_is_selected() {
 	return this->isSelected;
 }
@@ -208,6 +212,10 @@ float godot::Vehicle::get_weight() {
 
 Loadout *godot::Vehicle::get_loadout() {
 	return this->loadout;
+}
+
+void godot::Vehicle::set_team_id(int id) {
+	this->teamID = id;
 }
 
 void godot::Vehicle::set_id(String id) {

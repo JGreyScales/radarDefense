@@ -185,12 +185,19 @@ void GlobalManager::setup_initial_scene() {
 	UtilityFunctions::print("Spawning vehicles");
 
 	Vehicle* f14B_1 = GlobalManager::get_vehicle_from_id("F_14_B");
-	UtilityFunctions::print("f14b radar is " + f14B_1->get_radar()->get_name());
 	f14B_1->set_x(50);
 	f14B_1->set_y(50);
 	f14B_1->set_z(17);
 	f14B_1->set_speed(781);
 	this->add_child(f14B_1);
+	UtilityFunctions::print("Vehicle spawned and added to the scene!");
+
+	Vehicle* f14B_2 = GlobalManager::get_vehicle_from_id("F_14_B");
+	f14B_2->set_x(40);
+	f14B_2->set_y(40);
+	f14B_2->set_z(16);
+	f14B_2->set_speed(781);
+	this->add_child(f14B_2);
 	UtilityFunctions::print("Vehicle spawned and added to the scene!");
 
 }

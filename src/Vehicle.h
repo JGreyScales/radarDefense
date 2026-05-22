@@ -27,7 +27,7 @@ protected:
     static void _bind_methods();
 
 private:
-
+    int teamID;
     float weight;
 
     // godot systems
@@ -63,6 +63,7 @@ public:
 
     static Vehicle* create_prototype(String id, uint8_t pilotSkill);
 
+    int get_team_id();
     bool get_is_selected();
     String get_id();
     Radar* get_radar();
@@ -77,6 +78,7 @@ public:
     float get_weight();
     Loadout* get_loadout();
 
+    void set_team_id(int id);
     void set_id(String id);
     void set_radar(Radar* radar);
     void set_max_speed(const uint16_t p_max_speed);
