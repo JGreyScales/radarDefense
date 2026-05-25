@@ -285,18 +285,20 @@ void Flyable::tick(float deltaTime) {
 		this->calculateCollisionCourseMarker();
 
 		// Get PID adjustments
-		Vector2 angleDeltas = calculateOptimalFlightPath(this->interceptionTarget, deltaTime);
+		if (this->interceptionTarget){
+			Vector2 angleDeltas = calculateOptimalFlightPath(this->interceptionTarget, deltaTime);
 
-		// Apply rotation deltas to current orientation
-		currentYawRad += angleDeltas.x;
-		currentPitchRad += angleDeltas.y;
+			// Apply rotation deltas to current orientation
+			currentYawRad += angleDeltas.x;
+			currentPitchRad += angleDeltas.y;
 
-		// FIXED: Hard clamp pitch to +/- 89 degrees to prevent gimbal lock and backward flight
-		currentPitchRad = Math::clamp(currentPitchRad, -1.55f, 1.55f);
+			// FIXED: Hard clamp pitch to +/- 89 degrees to prevent gimbal lock and backward flight
+			currentPitchRad = Math::clamp(currentPitchRad, -1.55f, 1.55f);
 
-		// Sync visual/logical rotation
-		set_direction(Math::rad_to_deg(currentYawRad));
-		set_pitch(Math::rad_to_deg(currentPitchRad));
+			// Sync visual/logical rotation
+			set_direction(Math::rad_to_deg(currentYawRad));
+			set_pitch(Math::rad_to_deg(currentPitchRad));
+		}
 	}
 
 	// --- 2. PERFORMANCE & SPEED LOGIC ---
@@ -559,125 +561,144 @@ float Flyable::calculateImpulseAcceleration(float mass, float thrust) {
 	return thrust / mass;
 }
 
-Vector2 Flyable::calculateOptimalFlightPath(MapIcon* target, float deltaTime) {
-	// alt (z) is in KM
-	// x y are in M
-    // --- 1. Target Acquisition ---
-    Vector3 targetPos = lastKnownTargetPos;
-    if (target != nullptr) {
-        targetPos = Vector3(target->get_x(), target->get_y(), target->get_z());
-        lastKnownTargetPos = targetPos;
-    }
+Vector2 Flyable::calculateOptimalFlightPath(MapIcon *target, float deltaTime) {
+	// alt (z) is in KM, x y are in M
 
-    // --- 2. Turn Authority & Limits ---
-    float currentSpeed = static_cast<float>(get_speed());
-    float optSpeed = static_cast<float>(optimalTurnSpeed);
-    float turnAuthority = 1.0f;
+	// --- 1. Target Acquisition ---
+	Vector3 targetPos = lastKnownTargetPos;
+	if (target != nullptr) {
+		targetPos = Vector3(target->get_x(), target->get_y(), target->get_z());
+		lastKnownTargetPos = targetPos;
+	}
 
-    if (optSpeed > 0.1f) {
-        if (currentSpeed <= optSpeed) {
-            turnAuthority = currentSpeed / optSpeed;
-        } else {
-            float speedRatio = currentSpeed / optSpeed;
-            turnAuthority = 1.0f / (speedRatio * speedRatio); 
-        }
-    }
-    
-    turnAuthority = Math::clamp(turnAuthority, 0.05f, 1.0f); 
-    
-    float maxTurnRatePerSec = Math::deg_to_rad(static_cast<float>(turnRate) * turnAuthority);
-    float maxTurnStep = maxTurnRatePerSec * deltaTime;
+	// Helper lambda to keep angles within [-PI, PI] range
+	auto wrapAngle = [](float angle) {
+		while (angle > Math_PI)
+			angle -= 2.0f * Math_PI;
+		while (angle < -Math_PI)
+			angle += 2.0f * Math_PI;
+		return angle;
+	};
 
-    // --- 3. Spatial Math & Distances (In Kilometers) ---
-    float dx = targetPos.x - get_x();
-    float dy = targetPos.y - get_y();
-    float groundDist = Math::sqrt(dx * dx + dy * dy);
+	// --- 2. Turn Authority & Limits ---
+	float currentSpeed = static_cast<float>(get_speed());
+	float optSpeed = static_cast<float>(optimalTurnSpeed);
+	float turnAuthority = 1.0f;
 
-	// --- 4. Altitude & Lofting Profile (Smoothly Faded for KM) ---
-    float targetZ = targetPos.z;
-    float maxAltKm = static_cast<float>(maximumAltitude);
-    
-    if (despawnIfCantHitTarget) {
-        // Define our operational envelope ranges in kilometers
-        const float loftStartFadeDist = 5.5f; // Distance where we start dropping out of loft
-        const float loftEndFadeDist = 2.5f;   // Distance where loft is completely disabled
-        
-        if (groundDist > loftEndFadeDist) {
-            // Calculate baseline loft
-            float maxLoft = (maximumAltitude > 0) ? (maxAltKm * 0.8f) : 5.0f;
-            float rawLoft = Math::min(groundDist * targetElevation, maxLoft);
-            
-            // Calculate a fading factor (1.0 at long range, scaling down to 0.0 as we get close)
-            float loftFactor = 1.0f;
-            if (groundDist < loftStartFadeDist) {
-                float rangeDenominator = loftStartFadeDist - loftEndFadeDist;
-                loftFactor = (groundDist - loftEndFadeDist) / rangeDenominator;
-            }
-            
-            targetZ += rawLoft * loftFactor;
-        }
-    }
+	if (optSpeed > 0.1f) {
+		if (currentSpeed <= optSpeed) {
+			turnAuthority = currentSpeed / optSpeed;
+		} else {
+			float speedRatio = currentSpeed / optSpeed;
+			turnAuthority = 1.0f / (speedRatio * speedRatio);
+		}
+	}
 
-    if (maximumAltitude > 0) {
-        // 20 meters safety buffer = 0.02 km
-        targetZ = Math::min(targetZ, maxAltKm - 0.02f); 
-    }
-    float dz = targetZ - get_z();
+	turnAuthority = Math::clamp(turnAuthority, 0.05f, 1.0f);
 
-    // --- 5. Angle Targeting ---
-    float desiredYaw = Math::atan2(dy, dx); 
-    // 50 meters safety buffer = 0.05 km (prevents divide-by-zero when directly over target)
-    float smoothGroundDist = Math::max(groundDist, 0.05f); 
-    float desiredPitch = Math::atan2(dz, smoothGroundDist);
+	float maxTurnRatePerSec = Math::deg_to_rad(static_cast<float>(turnRate) * turnAuthority);
+	float maxTurnStep = maxTurnRatePerSec * deltaTime;
 
-    float currentYaw = Math::deg_to_rad(get_direction());
-    float currentPitch = Math::deg_to_rad(get_pitch());
+	// --- 3. Spatial Math & Distances ---
+	float dx = targetPos.x - get_x();
+	float dy = targetPos.y - get_y();
+	float groundDist = Math::sqrt(dx * dx + dy * dy);
 
-    // Helper lambda to keep angles within [-PI, PI] range
-    auto wrapAngle = [](float angle) {
-        while (angle > Math_PI) angle -= 2.0f * Math_PI;
-        while (angle < -Math_PI) angle += 2.0f * Math_PI;
-        return angle;
-    };
+	float currentYaw = Math::deg_to_rad(get_direction());
+	float currentPitch = Math::deg_to_rad(get_pitch());
+	float desiredYaw = Math::atan2(dy, dx);
 
-    // --- 6. Error Calculation ---
-    float yawError = wrapAngle(desiredYaw - currentYaw);
-    float pitchError = wrapAngle(desiredPitch - currentPitch);
+	// Calculate raw heading error early to gate certain behaviors (like lofting)
+	float rawYawError = wrapAngle(desiredYaw - currentYaw);
 
-    // --- 7. Yaw PID Controller ---
-    if (yawError * prevYawError <= 0.0f) {
-        yawIntegral = 0.0f;
-    }
-    yawIntegral = Math::clamp(yawIntegral + (yawError * deltaTime), -PID_int_term_limit, PID_int_term_limit);
-    
-    float yawDeriv = (yawError - prevYawError) / deltaTime;
-    float yawOutput = (PID_prop_term * yawError) + (PID_int_term * yawIntegral) + (PID_der_term * yawDeriv);
-    prevYawError = yawError;
+	// --- 4. Altitude & Lofting Profile ---
+	float targetZ = targetPos.z;
+	float maxAltKm = static_cast<float>(maximumAltitude);
 
-    // --- 8. Pitch PID Controller (Derivative on Measurement) ---
-    float pitchDelta = wrapAngle(currentPitch - prevActualPitch);
-    float pitchRateOfChange = pitchDelta / deltaTime;
-    prevActualPitch = currentPitch; 
+	// --- NEW: Only loft if the target is somewhat in front of us (within 90 degrees)
+	bool isFacingTarget = Math::abs(rawYawError) < (Math_PI / 2.0f);
 
-    if (Math::abs(pitchError) > 0.2f) { 
-        pitchIntegral = 0.0f;
-    } else {
-        pitchIntegral = Math::clamp(pitchIntegral + (pitchError * deltaTime), -PID_int_term_limit, PID_int_term_limit);
-    }
+	if (despawnIfCantHitTarget && isFacingTarget && targetElevation > 0) {
+		const float loftStartFadeDist = 5.5f;
+		const float loftEndFadeDist = 2.5f;
 
-    float targetPitchRate = Math::clamp(PID_prop_term * pitchError, -maxTurnRatePerSec, maxTurnRatePerSec);
-    float pitchOutput = targetPitchRate + (PID_int_term * pitchIntegral) - (PID_der_term * pitchRateOfChange);
-    
-    prevPitchError = pitchError; 
+		if (groundDist > loftEndFadeDist) {
+			float maxLoft = (maximumAltitude > 0) ? (maxAltKm * 0.8f) : 5.0f;
+			float rawLoft = Math::min(groundDist * targetElevation, maxLoft);
 
-    // --- 9. Deadzones & Output Clamp ---
-    if (Math::abs(yawError) < 0.001f) yawOutput = 0.0f;
-    if (Math::abs(pitchError) < 0.001f) pitchOutput = 0.0f;
+			float loftFactor = 1.0f;
+			if (groundDist < loftStartFadeDist) {
+				float rangeDenominator = loftStartFadeDist - loftEndFadeDist;
+				loftFactor = (groundDist - loftEndFadeDist) / rangeDenominator;
+			}
+			targetZ += rawLoft * loftFactor;
+		}
+	}
 
-    return Vector2(
-        Math::clamp(yawOutput, -maxTurnStep, maxTurnStep),
-        Math::clamp(pitchOutput, -maxTurnStep, maxTurnStep)
-    );
+	if (maximumAltitude > 0) {
+		targetZ = Math::min(targetZ, maxAltKm - 0.02f);
+	}
+	float dz = targetZ - get_z();
+
+	// --- 5. Angle Targeting & Turn Coordination ---
+	float smoothGroundDist = Math::max(groundDist, 0.05f);
+	float desiredPitch = Math::atan2(dz, smoothGroundDist);
+
+	// --- NEW: Error Recovery / Turn Coordination ---
+	// If the target is behind us, zero out the pitch requirement.
+	// This forces the plane to fly level and maintain speed while turning around,
+	// preventing stalls and complex 3D helical spirals.
+	if (!isFacingTarget) {
+		desiredPitch = 0.0f;
+	}
+
+	// --- 6. Error Calculation ---
+	float yawError = rawYawError; // Already calculated and wrapped above
+	float pitchError = wrapAngle(desiredPitch - currentPitch);
+
+	// --- 7. Yaw PID Controller ---
+	// --- NEW: Integral Windup Protection ---
+	// Reset integral on zero crossing OR if the error is too large (> ~45 degrees).
+	// This prevents massive windup during long 180-degree turns.
+	if ((yawError * prevYawError <= 0.0f) || (Math::abs(yawError) > 0.785f)) {
+		yawIntegral = 0.0f;
+	} else {
+		yawIntegral = Math::clamp(yawIntegral + (yawError * deltaTime), -PID_int_term_limit, PID_int_term_limit);
+	}
+
+	// --- NEW: Derivative Kick Fix ---
+	// Wrap the delta error to prevent massive spikes when crossing the -PI/PI boundary
+	float deltaYawError = wrapAngle(yawError - prevYawError);
+	float yawDeriv = deltaYawError / deltaTime;
+
+	float yawOutput = (PID_prop_term * yawError) + (PID_int_term * yawIntegral) + (PID_der_term * yawDeriv);
+	prevYawError = yawError;
+
+	// --- 8. Pitch PID Controller ---
+	float pitchDelta = wrapAngle(currentPitch - prevActualPitch);
+	float pitchRateOfChange = pitchDelta / deltaTime;
+	prevActualPitch = currentPitch;
+
+	if (Math::abs(pitchError) > 0.2f) {
+		pitchIntegral = 0.0f;
+	} else {
+		pitchIntegral = Math::clamp(pitchIntegral + (pitchError * deltaTime), -PID_int_term_limit, PID_int_term_limit);
+	}
+
+	float targetPitchRate = Math::clamp(PID_prop_term * pitchError, -maxTurnRatePerSec, maxTurnRatePerSec);
+	float pitchOutput = targetPitchRate + (PID_int_term * pitchIntegral) - (PID_der_term * pitchRateOfChange);
+
+	prevPitchError = pitchError;
+
+	// --- 9. Deadzones & Output Clamp ---
+	if (Math::abs(yawError) < 0.001f)
+		yawOutput = 0.0f;
+	if (Math::abs(pitchError) < 0.001f)
+		pitchOutput = 0.0f;
+
+	return Vector2(
+			Math::clamp(yawOutput, -maxTurnStep, maxTurnStep),
+			Math::clamp(pitchOutput, -maxTurnStep, maxTurnStep));
 }
 
 void Flyable::calculateCollisionCourseMarker() {
@@ -712,6 +733,38 @@ void Flyable::calculateCollisionCourseMarker() {
 
 	Vector3 deltaPos = targetPos - myPos;
 	float distance = deltaPos.length();
+
+// object deletion rules for proxy fuzes and waypoints
+    if (distance < proximityFuzeRadiusM) {
+        // 1. Safety check to ensure the Godot object is still valid in memory
+        if (target != nullptr && godot::Object::cast_to<godot::Object>(target) != nullptr) {
+
+            // Store target reference locally and instantly sever the member track
+            MapIcon* targetToClean = target;
+            target = nullptr; 
+
+            // --- 2. If I am a missile / weapon system ---
+            if (despawnIfCantHitTarget) {
+                // Destroy absolutely whatever the target is (Vehicle, MapIcon, etc.)
+                targetToClean->queue_free();
+                
+                // Missiles always destroy themselves on impact
+                this->queue_free();
+
+            // --- 3. If I am a plane / non-destructive entity ---
+            } else {
+                Vehicle* vehicleCheck = godot::Object::cast_to<Vehicle>(targetToClean);
+                bool isVehicle = (vehicleCheck != nullptr);
+
+                // Planes only destroy waypoints/non-vehicles. Vehicles are left alone.
+                if (!isVehicle) {
+                    targetToClean->queue_free();
+					memdelete(this->interceptionTarget);
+					this->interceptionTarget = nullptr;
+                }
+            }
+        }
+    }
 
 	Vector3 relVel = myVel - targetVel;
 	float Vc = relVel.dot(deltaPos.normalized());
