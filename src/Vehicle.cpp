@@ -153,7 +153,7 @@ Vehicle *Vehicle::create_prototype(String id, uint8_t pilotSkill) {
 
 String Vehicle::get_display_content() {
 	String mapIconContent = MapIcon::get_display_content();
-	mapIconContent += "\nAltitude: " + String::num(this->get_z());
+	mapIconContent += "\nAltitude: " + String::num(this->get_z(), 2);
 	mapIconContent += "\nVelocity: " + String::num(this->get_speed());
 
 	return mapIconContent;
