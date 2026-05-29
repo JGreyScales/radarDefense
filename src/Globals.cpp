@@ -200,6 +200,8 @@ void GlobalManager::setup_initial_scene() {
 	this->add_child(f14B_2);
 	UtilityFunctions::print("Vehicle spawned and added to the scene!");
 
+	UtilityFunctions::print("Radar addresses 1: ", f14B_1->get_radar(), " 2: ", f14B_2->get_radar());
+
 }
 
 GlobalManager *GlobalManager::singleton = nullptr;
@@ -339,16 +341,35 @@ void godot::GlobalManager::unregister_active_vehicle(Vehicle *p_vehicle) {
 
 void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 
-	Vehicle* previousTarget = GlobalManager::selectedTargetVehicle;
+    Vehicle* previousTarget = GlobalManager::selectedTargetVehicle;
 
     if (selected_vehicle == p_vehicle) {
-        selected_vehicle->deselect();
+        if (selected_vehicle) {
+            selected_vehicle->deselect();
+        }
         selected_vehicle = nullptr;
         GlobalManager::selectedTargetVehicle = nullptr;
+        
+        GlobalManager::clear_target_list();
+        
+        if (GlobalManager::popupUI) {
+            GlobalManager::popupUI->hide();
+            GlobalManager::zUnitPopupUI->hide();
+        }
+        
+        if (MyCamera* cam = MyCamera::getSingleton()) {
+            cam->set_follow_target(nullptr);
+        }
+        
+        if (previousTarget){
+            previousTarget->force_redraw();
+        }
+        
         return;
     }
 
 
+    // 2. Handle switching from one vehicle to another
     if (selected_vehicle != nullptr) {
         selected_vehicle->deselect();
         GlobalManager::clear_target_list();
@@ -356,10 +377,11 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 
     selected_vehicle = p_vehicle;
 
+    // 3. Handle the new selection setup
     if (selected_vehicle != nullptr) {
         std::unordered_set<Vehicle*>* targetListObjects = selected_vehicle->get_radar()->get_presence_map();
         
-		if (MyCamera* cam = MyCamera::getSingleton()) {
+        if (MyCamera* cam = MyCamera::getSingleton()) {
             cam->set_follow_target(selected_vehicle);
         }
 
@@ -374,32 +396,34 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
         }
         
         selected_vehicle->select();
+        
         if (GlobalManager::popupUI) {
             GlobalManager::popupUI->show();
-			GlobalManager::altSlider->set_value(0.0);
+            GlobalManager::altSlider->set_value(0.0);
 
-			Flyable* flyable_v = Object::cast_to<Flyable>(p_vehicle);
-			if (flyable_v){
-				GlobalManager::altSlider->set_value(flyable_v->get_z());
-				GlobalManager::altSlider->set_max(flyable_v->get_maximum_altitude());
-				GlobalManager::zUnitPopupUI->show();
-			}
+            Flyable* flyable_v = Object::cast_to<Flyable>(p_vehicle);
+            if (flyable_v){
+                GlobalManager::altSlider->set_value(flyable_v->get_z());
+                GlobalManager::altSlider->set_max(flyable_v->get_maximum_altitude());
+                GlobalManager::zUnitPopupUI->show();
+            }
 
             selected_vehicle->UItick(0);
         }
     } else {
+        // 4. Failsafe: if passed a nullptr that wasn't the active vehicle
         if (GlobalManager::popupUI) {
             GlobalManager::popupUI->hide();
-			GlobalManager::zUnitPopupUI->hide();
+            GlobalManager::zUnitPopupUI->hide();
         }
-		if (MyCamera* cam = MyCamera::getSingleton()) {
+        if (MyCamera* cam = MyCamera::getSingleton()) {
             cam->set_follow_target(nullptr);
         }
     }
 
-	if (previousTarget){
-		previousTarget->force_redraw();
-	}
+    if (previousTarget){
+        previousTarget->force_redraw();
+    }
 }
 
 void godot::GlobalManager::set_ui_name_value(String name) {
@@ -513,10 +537,12 @@ void godot::GlobalManager::clear_target_list() {
 
     TypedArray<Node> children = GlobalManager::targetList->get_children();
     
-    for (int i = 0; i < children.size(); i++) {
+    // Loop backwards to prevent index shifting issues
+    for (int i = children.size() - 1; i >= 0; i--) {
         Node* child = Object::cast_to<Node>(children[i]);
-        TargetListButton* btn = Object::cast_to<TargetListButton>(child);
+        if (!child) continue; // Safety check
 
+        TargetListButton* btn = Object::cast_to<TargetListButton>(child);
         if (btn) {
             btn->set_button_group(Ref<ButtonGroup>());
         }
@@ -525,12 +551,12 @@ void godot::GlobalManager::clear_target_list() {
         child->queue_free();
     }
 
-	Vehicle* previousTarget = GlobalManager::selectedTargetVehicle;
-	GlobalManager::selectedTargetVehicle = nullptr;
+    Vehicle* previousTarget = GlobalManager::selectedTargetVehicle;
+    GlobalManager::selectedTargetVehicle = nullptr;
 
-	if (previousTarget){
-		previousTarget->force_redraw();
-	}
+    if (previousTarget){
+        previousTarget->force_redraw();
+    }
 }
 
 void godot::GlobalManager::remove_target_from_list(Vehicle *target) {
