@@ -50,6 +50,7 @@ void objectCreationList::AIM_54_A() {
     AIM_54_A_Missile->set_radar(AIM_54_A_Radar);
     AIM_54_A_Missile->set_proximity_fuze_radius(20);
     AIM_54_A_Missile->set_maximum_altitude(MISSILE_MAX_ALT);
+    AIM_54_A_Missile->set_menu_icon("res://icons/icons8-missile-48.png");
     GlobalManager::register_vehicle_into_registry(AIM_54_A_Missile);
 
     AIM_54_A_Weapon->setName(name);
