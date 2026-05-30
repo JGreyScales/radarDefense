@@ -97,10 +97,20 @@ void GlobalManager::_notification(int p_what) {
 			add_child(zlayer);
 			zlayer->add_child(this->weaponSelectorUI);
 			this->weaponSelectorUI->set_visible(false);
-			this->weaponSelectorUI->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
-			this->weaponSelectorUI->set_anchors_preset(Control::PRESET_CENTER_BOTTOM);
+            this->weaponSelectorUI->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
 
-			this->weaponSelectorUI->set_offset(Side::SIDE_TOP, -67);
+            
+            weaponSelectorUI->set_anchor(Side::SIDE_LEFT, 0.5);
+            weaponSelectorUI->set_anchor(Side::SIDE_RIGHT, 0.5);
+            weaponSelectorUI->set_anchor(Side::SIDE_TOP, 1.0);
+            weaponSelectorUI->set_anchor(Side::SIDE_BOTTOM, 1.0);
+
+            weaponSelectorUI->set_offset(Side::SIDE_LEFT, -196);
+            weaponSelectorUI->set_offset(Side::SIDE_RIGHT, 196);
+
+            weaponSelectorUI->set_offset(Side::SIDE_TOP, -66); 
+            weaponSelectorUI->set_offset(Side::SIDE_BOTTOM, -2);
+   
 
 			this->manualFireButton = Object::cast_to<Button>(this->weaponSelectorUI->get_node_or_null("PanelContainer/MarginContainer/GridContainer/manualFireButton"));
 			this->pylonList = Object::cast_to<GridContainer>(this->weaponSelectorUI->get_node_or_null("PanelContainer/MarginContainer/GridContainer/PylonList"));
@@ -406,6 +416,7 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 		if (GlobalManager::popupUI) {
 			GlobalManager::popupUI->hide();
 			GlobalManager::zUnitPopupUI->hide();
+			GlobalManager::weaponSelectorUI->hide();
 		}
 
 		if (MyCamera *cam = MyCamera::getSingleton()) {
@@ -449,6 +460,7 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 
 		if (GlobalManager::popupUI) {
 			GlobalManager::popupUI->show();
+			GlobalManager::weaponSelectorUI->show();
 			GlobalManager::altSlider->set_value(0.0);
 
 			Flyable *flyable_v = Object::cast_to<Flyable>(p_vehicle);
@@ -458,6 +470,7 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 				GlobalManager::zUnitPopupUI->show();
 			}
 
+
 			selected_vehicle->UItick(0);
 		}
 	} else {
@@ -465,6 +478,7 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 		if (GlobalManager::popupUI) {
 			GlobalManager::popupUI->hide();
 			GlobalManager::zUnitPopupUI->hide();
+			GlobalManager::weaponSelectorUI->hide();
 		}
 		if (MyCamera *cam = MyCamera::getSingleton()) {
 			cam->set_follow_target(nullptr);
