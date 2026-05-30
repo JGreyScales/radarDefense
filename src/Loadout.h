@@ -10,32 +10,34 @@
 namespace godot {
 class Vehicle;
 
-class Loadout: public Object {
-    GDCLASS(Loadout, Object);
+class Loadout : public Object {
+	GDCLASS(Loadout, Object);
 
 protected:
-    static void _bind_methods();
-    
+	static void _bind_methods();
+
 private:
 	/* data */
-    Vector<HardPoint*> hardPoints;
-    int16_t totalLoadoutWeight;
-    String id;
+	Vector<HardPoint *> hardPoints;
+	int16_t totalLoadoutWeight;
+	String id;
+
 public:
 	Loadout(/* args */);
-    // Loadout(const Loadout &p_other);
+	// Loadout(const Loadout &p_other);
 	~Loadout();
 
-    // void copy_from(const Loadout &p_other);
-    Loadout* clone();
-    void calculateLoadoutWeight();
-    int16_t getLoadoutWeight();
-    Weapon* getWeaponAtIndex(int index);
-    void setWeaponArraySize(int index);
-    void setWeaponAtIndex(int index, Weapon* weapon);
-    void setHardpointAtIndex(int index, HardPoint* hardpoint);
-    HardPoint* calculateBestWeaponToEngageWith(Vehicle* target);
+	// void copy_from(const Loadout &p_other);
+	Loadout *clone();
+	void calculateLoadoutWeight();
+	int16_t getLoadoutWeight();
+	Weapon *getWeaponAtIndex(int index);
+	void setWeaponArraySize(int index);
+	void setWeaponAtIndex(int index, Weapon *weapon);
+	void setHardpointAtIndex(int index, HardPoint *hardpoint);
+	HardPoint *calculateBestWeaponToEngageWith(Vehicle *target);
 
+	void manualFirePressed(int index);
 };
 } //namespace godot
 #endif

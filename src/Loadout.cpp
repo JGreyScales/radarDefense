@@ -15,9 +15,10 @@ void Loadout::_bind_methods() {
     
     // Binding the logic method
     ClassDB::bind_method(D_METHOD("calculate_best_weapon_to_engage_with", "target"), &Loadout::calculateBestWeaponToEngageWith);
-
-    // If you want totalLoadoutWeight to appear as a property in Godot:
     ClassDB::add_property("Loadout", PropertyInfo(Variant::INT, "total_loadout_weight"), "set_weapon_array_size", "get_loadout_weight");
+
+	ClassDB::bind_method(D_METHOD("manual_fire_called"), &Loadout::manualFirePressed);
+
 }
 godot::Loadout::Loadout() {
 	this->hardPoints = Vector<HardPoint *>();
@@ -96,4 +97,7 @@ void godot::Loadout::setHardpointAtIndex(int index, HardPoint *hardpoint) {
 
 HardPoint *godot::Loadout::calculateBestWeaponToEngageWith(Vehicle *target) {
 	return nullptr;
+}
+
+void godot::Loadout::manualFirePressed(int index) {
 }

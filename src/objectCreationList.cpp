@@ -4,6 +4,7 @@
 
 
 void objectCreationList::registry_setup() {
+    // Missiles
     objectCreationList::AIM_54_A();
 
     // planes

@@ -50,6 +50,10 @@ private:
     static Label* AltValue;
     static HSlider* altSlider;
 
+    static Control* weaponSelectorUI;
+    static Button* manualFireButton;
+    static GridContainer* pylonList;
+
     static Ref<ButtonGroup> targetListGroup;
 
     static GlobalManager *singleton;
@@ -77,6 +81,7 @@ public:
     void _input(const Ref<InputEvent> &event) override;
     void _notification(int p_what);
     void _on_vehicle_selected(Vehicle* p_vehicle_obj);
+    void _on_manual_fire_press();
 
     void setup_initial_scene();
     static GlobalManager *get_singleton();
