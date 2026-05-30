@@ -1,0 +1,6 @@
+[gd_resource type="ButtonGroup" format=3 uid="uid://c1uxtyvs6j5aq"]
+
+[resource]
+resource_local_to_scene = false
+resource_name = "WeaponSelectionGroup"
+allow_unpress = true

@@ -16,7 +16,7 @@
 #include <godot_cpp/classes/h_slider.hpp>
 #include <godot_cpp/classes/panel_container.hpp>
 
-#define SCALE_FACTOR 0.01
+#define SCALE_FACTOR 0.1
 
 #define METERS_TO_GODOT_UNIT 1.0f * SCALE_FACTOR
 #define KM_TO_GODOT_UNIT     1000.0f * SCALE_FACTOR

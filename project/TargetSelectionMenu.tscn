@@ -1,0 +1,149 @@
+[gd_scene format=3 uid="uid://dxffi8prkjjch"]
+
+[ext_resource type="ButtonGroup" uid="uid://c1uxtyvs6j5aq" path="res://WeaponSelectionGroup.tres" id="1_ufkcq"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sn610"]
+bg_color = Color(0.9999998, 0.1275115, 0.05182273, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1yml7"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.7882353, 0.50980395, 0.36862746, 1)
+border_blend = true
+corner_detail = 1
+
+[node name="TargetSelectionMenu" type="Control" unique_id=49171295]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 175.0
+offset_top = 64.0
+offset_right = 175.0
+offset_bottom = 64.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=282918797]
+layout_mode = 0
+offset_right = 61.0
+offset_bottom = 65.0
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=236512617]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="PanelContainer/MarginContainer" unique_id=1836236138]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="PanelContainer/MarginContainer/GridContainer" unique_id=1956178688]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_sn610")
+text = "Fire"
+
+[node name="PylonList" type="GridContainer" parent="PanelContainer/MarginContainer/GridContainer" unique_id=619304528]
+layout_mode = 2
+columns = 30
+
+[node name="Button" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=516749702]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button2" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=914287725]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button3" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=1146490755]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button4" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=1526642460]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button5" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=546532201]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button6" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=507246865]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button7" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=2147107693]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button8" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=1651841391]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button9" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=1883795795]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button10" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=1664782217]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button11" type="Button" parent="PanelContainer/MarginContainer/GridContainer/PylonList" unique_id=563248567]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1yml7")
+toggle_mode = true
+button_group = ExtResource("1_ufkcq")
+icon_alignment = 1
+expand_icon = true
