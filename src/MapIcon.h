@@ -28,6 +28,8 @@ private:
     float direction;
     float pitch;
 
+    MapIcon* moveWaypoint;
+
 
     float x;
     float y;
@@ -59,6 +61,7 @@ public:
     void set_speed(const uint16_t p_speed);
     void set_direction(const float p_direction);
     void set_pitch(float newPitch);
+    void set_move_waypoint(MapIcon *waypoint);
 
     float get_pitch();
     String get_path();
@@ -68,6 +71,7 @@ public:
     float get_z();
     uint16_t get_speed();
     float get_direction();
+    MapIcon* get_move_waypoint();
 
 };
 

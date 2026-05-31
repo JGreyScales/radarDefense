@@ -5,6 +5,9 @@
 #define JET_FUEL_WEIGHT_PER_L_LBS 1.81
 #define SOLIDE_STATE_WEIGHT_PER_L_LBS 0.65
 
+#define GRAVITY 9.81
+#define SEA_LEVEL_DENSITY 1.225f 
+
 #include <godot_cpp/core/math.hpp>
 
 
@@ -37,6 +40,7 @@ private:
     uint8_t liftCoefficent;
     float engineThrustOutput;
 
+    float liftAreaSize; // meters squared
     float PID_prop_term;
     float PID_int_term;
     float PID_int_term_limit;
@@ -46,6 +50,7 @@ private:
     float prevActualPitch;
 
     float proximityFuzeRadiusM;
+    bool canEngineShutoff = true;
 
     // Yaw PID state
     float prevYawError;
@@ -83,6 +88,7 @@ public:
     void set_lift_coefficent(uint8_t value);
     void set_engine_thrust_output(float value);
 
+    void set_lift_area_size(float value);
     void set_PID_prop_term(float value);
     void set_PID_int_term(float value);
     void set_PID_int_term_limit(float value);
@@ -101,6 +107,8 @@ public:
     void set_flare_count(uint8_t value);
 
     void set_interception_target(MapIcon* object);
+    bool toggleEngineShutoffParam();
+    bool toggleEngineShutoffParam(bool newParam);
 
     bool get_despawn_if_cant_hit();
     float get_time_to_destruction();
@@ -119,6 +127,7 @@ public:
     uint8_t get_lift_coefficent();
     float get_engine_thrust_output();
 
+    float get_lift_area_size();
     float get_PID_prop_term();
     float get_PID_int_term();
     float get_PID_int_term_limit();

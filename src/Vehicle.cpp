@@ -114,7 +114,6 @@ Vehicle::Vehicle() {
 	this->radar = nullptr;
 	this->hitbox = nullptr;
 	this->hitbox_shape = nullptr;
-	this->moveWaypoint = nullptr;
 	this->loadout = nullptr;
 
 	this->maxSpeed = 0;
@@ -202,9 +201,6 @@ Vector<Vehicle *> godot::Vehicle::get_being_tracked_by() {
 	return this->beingTrackedBy;
 }
 
-MapIcon *godot::Vehicle::get_move_waypoint() {
-	return this->moveWaypoint;
-}
 
 float godot::Vehicle::get_weight() {
 	return this->weight;
@@ -265,12 +261,7 @@ void godot::Vehicle::remove_being_tracked_by(Vehicle *tracked_by) {
 	this->beingTrackedBy.erase(tracked_by);
 }
 
-void godot::Vehicle::set_move_waypoint(MapIcon *waypoint) {
-	if (this->moveWaypoint != nullptr && this->moveWaypoint != waypoint){
-		this->moveWaypoint->queue_free();
-	}
-	this->moveWaypoint = waypoint;
-}
+
 
 void godot::Vehicle::set_weight(float value) {
     this->weight = value;

@@ -49,7 +49,6 @@ private:
     
 
     Vector<Vehicle*> beingTrackedBy;
-    MapIcon* moveWaypoint;
     
 
 public:
@@ -74,7 +73,6 @@ public:
     uint8_t get_line_of_sight_detection();
     uint8_t get_rwr_detection();
     Vector<Vehicle*> get_being_tracked_by();
-    MapIcon* get_move_waypoint();
     float get_weight();
     Loadout* get_loadout();
 
@@ -89,7 +87,6 @@ public:
     void set_being_tracked_by(const Vector<Vehicle*> p_tracked_by);
     void add_being_tracked_by(Vehicle* tracked_by);
     void remove_being_tracked_by(Vehicle* tracked_by);
-    void set_move_waypoint(MapIcon* waypoint);
     void set_weight(float value);
     void set_loadout(Loadout*);
 

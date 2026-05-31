@@ -35,6 +35,7 @@ void objectCreationList::AIM_54_A() {
     AIM_54_A_Missile->set_fuel_weight_per_L(5.66);
     AIM_54_A_Missile->set_fuel_flow_rate_L(1);
     AIM_54_A_Missile->set_engine_thrust_output(14350);
+    AIM_54_A_Missile->set_lift_area_size(1.2);
     AIM_54_A_Missile->set_PID_prop_term(0.0061);
     AIM_54_A_Missile->set_PID_int_term(0.0445);
     AIM_54_A_Missile->set_PID_int_term_limit(1);
@@ -51,6 +52,7 @@ void objectCreationList::AIM_54_A() {
     AIM_54_A_Missile->set_radar(AIM_54_A_Radar);
     AIM_54_A_Missile->set_proximity_fuze_radius(20);
     AIM_54_A_Missile->set_maximum_altitude(MISSILE_MAX_ALT);
+    AIM_54_A_Missile->toggleEngineShutoffParam(false);
     GlobalManager::register_vehicle_into_registry(AIM_54_A_Missile);
 
     AIM_54_A_Weapon->setName(name);
@@ -112,8 +114,9 @@ void objectCreationList::F14B() {
     F14B_Plane->set_fuel_weight_per_L(5.09);
     F14B_Plane->set_fuel_flow_rate_L(1);
     F14B_Plane->set_engine_thrust_output(12400);
-    F14B_Plane->set_PID_prop_term(0.05);
-    F14B_Plane->set_PID_int_term(0.001);
+    F14B_Plane->set_lift_area_size(93.64);
+    F14B_Plane->set_PID_prop_term(1.45);
+    F14B_Plane->set_PID_int_term(0.005);
     F14B_Plane->set_PID_int_term_limit(1);
     F14B_Plane->set_PID_der_term(0.01);
     F14B_Plane->set_target_elevation(0);
