@@ -286,12 +286,3 @@ void Vehicle::set_loadout(Loadout* p_loadout) {
         this->loadout = p_loadout->clone();
     }
 }
-
-void Vehicle::set_menu_icon(String path) {
-    Ref<Texture2D> texture = ResourceLoader::get_singleton()->load(path);
-    if (texture.is_valid()) {
-        this->menuIcon = texture;
-    } else {
-        UtilityFunctions::printerr("Failed to load texture: ", path);
-    }
-}

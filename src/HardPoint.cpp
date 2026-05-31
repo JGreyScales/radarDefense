@@ -41,6 +41,10 @@ PackedStringArray HardPoint::getWeaponOptionNames() {
 	return optionNames;
 }
 
+Vector<Weapon *> HardPoint::getWeaponOptions() {
+	return this->options;
+}
+
 void HardPoint::addWeaponOption(Weapon *option) {
 	this->options.append(option);
 }
@@ -50,13 +54,17 @@ Weapon *HardPoint::getEquippedWeapon() {
 }
 
 void HardPoint::setEquippedWeapon(Weapon *selectedWeapon) {
+	UtilityFunctions::print("set equipped weapon called");
+	UtilityFunctions::print("set equipped weapon called on : ", selectedWeapon->getName());
 	if (this->equippedWeapon != nullptr) {
 		memdelete(this->equippedWeapon);
 		this->equippedWeapon = nullptr;
 	}
 
 	if (selectedWeapon != nullptr) {
+		UtilityFunctions::print("beginning clone");
 		this->equippedWeapon = selectedWeapon->clone();
+		UtilityFunctions::print("Clone completed");
 	} else {
 		this->equippedWeapon = nullptr;
 	}

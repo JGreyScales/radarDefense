@@ -248,18 +248,29 @@ void GlobalManager::setup_initial_scene() {
 	UtilityFunctions::print("Spawning vehicles");
 
 	Vehicle *f14B_1 = GlobalManager::get_vehicle_from_id("F_14_B");
+	Loadout* f14B_1_loadout = f14B_1->get_loadout();
 	f14B_1->set_x(50);
 	f14B_1->set_y(50);
 	f14B_1->set_z(17);
 	f14B_1->set_speed(781);
+	UtilityFunctions::print("setting weapons at hardpoints");
+	f14B_1_loadout->getHardpointAtIndex(2)->setEquippedWeapon(f14B_1_loadout->getHardpointAtIndex(2)->getWeaponOptions()[0]);
+	f14B_1_loadout->getHardpointAtIndex(4)->setEquippedWeapon(f14B_1_loadout->getHardpointAtIndex(4)->getWeaponOptions()[0]);
+	f14B_1_loadout->getHardpointAtIndex(6)->setEquippedWeapon(f14B_1_loadout->getHardpointAtIndex(6)->getWeaponOptions()[0]);
+	f14B_1_loadout->getHardpointAtIndex(8)->setEquippedWeapon(f14B_1_loadout->getHardpointAtIndex(8)->getWeaponOptions()[0]);
 	this->add_child(f14B_1);
 	UtilityFunctions::print("Vehicle spawned and added to the scene!");
 
 	Vehicle *f14B_2 = GlobalManager::get_vehicle_from_id("F_14_B");
+	Loadout* f14B_2_loadout = f14B_2->get_loadout();
 	f14B_2->set_x(40);
 	f14B_2->set_y(40);
 	f14B_2->set_z(16);
 	f14B_2->set_speed(781);
+	f14B_2_loadout->getHardpointAtIndex(2)->setEquippedWeapon(f14B_2_loadout->getHardpointAtIndex(2)->getWeaponOptions()[0]);
+	f14B_2_loadout->getHardpointAtIndex(4)->setEquippedWeapon(f14B_2_loadout->getHardpointAtIndex(4)->getWeaponOptions()[0]);
+	f14B_2_loadout->getHardpointAtIndex(6)->setEquippedWeapon(f14B_2_loadout->getHardpointAtIndex(6)->getWeaponOptions()[0]);
+	f14B_2_loadout->getHardpointAtIndex(8)->setEquippedWeapon(f14B_2_loadout->getHardpointAtIndex(8)->getWeaponOptions()[0]);
 	this->add_child(f14B_2);
 	UtilityFunctions::print("Vehicle spawned and added to the scene!");
 
@@ -417,6 +428,7 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 			GlobalManager::popupUI->hide();
 			GlobalManager::zUnitPopupUI->hide();
 			GlobalManager::weaponSelectorUI->hide();
+			Loadout::clearWeaponIcons();
 		}
 
 		if (MyCamera *cam = MyCamera::getSingleton()) {
@@ -461,6 +473,7 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 		if (GlobalManager::popupUI) {
 			GlobalManager::popupUI->show();
 			GlobalManager::weaponSelectorUI->show();
+			selected_vehicle->get_loadout()->setWeaponIcons();
 			GlobalManager::altSlider->set_value(0.0);
 
 			Flyable *flyable_v = Object::cast_to<Flyable>(p_vehicle);
@@ -479,6 +492,7 @@ void godot::GlobalManager::set_selected_vehicle(Vehicle *p_vehicle) {
 			GlobalManager::popupUI->hide();
 			GlobalManager::zUnitPopupUI->hide();
 			GlobalManager::weaponSelectorUI->hide();
+			Loadout::clearWeaponIcons();
 		}
 		if (MyCamera *cam = MyCamera::getSingleton()) {
 			cam->set_follow_target(nullptr);

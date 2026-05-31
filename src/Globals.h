@@ -101,6 +101,7 @@ public:
     static void set_selected_vehicle(Vehicle* p_vehicle);
     static Vehicle* get_selected_vehicle() { return selected_vehicle; }
     static Vehicle* get_selected_target_vehicle() { return selectedTargetVehicle; }
+    static GridContainer* get_pylon_list() {return pylonList;}
 
     static void set_ui_name_value(String name);
     static void set_ui_xyz_value(String xyz);

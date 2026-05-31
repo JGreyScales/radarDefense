@@ -26,6 +26,7 @@ namespace godot {
         ~HardPoint();
 
     PackedStringArray getWeaponOptionNames();
+    Vector<Weapon*> getWeaponOptions();
     void addWeaponOption(Weapon*);
     Weapon* getEquippedWeapon();
     void setEquippedWeapon(Weapon*);

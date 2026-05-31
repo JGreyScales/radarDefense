@@ -9,6 +9,7 @@
 
 namespace godot {
 class Vehicle;
+class GlobalManager;
 
 class Loadout : public Object {
 	GDCLASS(Loadout, Object);
@@ -32,12 +33,15 @@ public:
 	void calculateLoadoutWeight();
 	int16_t getLoadoutWeight();
 	Weapon *getWeaponAtIndex(int index);
+	HardPoint* getHardpointAtIndex(int index);
 	void setWeaponArraySize(int index);
 	void setWeaponAtIndex(int index, Weapon *weapon);
 	void setHardpointAtIndex(int index, HardPoint *hardpoint);
 	HardPoint *calculateBestWeaponToEngageWith(Vehicle *target);
 
 	void manualFirePressed(int index);
+	void setWeaponIcons();
+	static void clearWeaponIcons();
 };
 } //namespace godot
 #endif

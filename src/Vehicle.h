@@ -33,7 +33,6 @@ private:
     // godot systems
     Area2D* hitbox;
     CollisionShape2D* hitbox_shape;
-    Ref<Texture2D> menuIcon;
     bool isSelected;
 
     String id;
@@ -93,7 +92,6 @@ public:
     void set_move_waypoint(MapIcon* waypoint);
     void set_weight(float value);
     void set_loadout(Loadout*);
-    void set_menu_icon(String path);
 
     
     virtual void tick(float deltaTime) = 0;

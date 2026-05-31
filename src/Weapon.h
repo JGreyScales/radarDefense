@@ -23,6 +23,7 @@ private:
 	uint8_t dropweight;
 	int maximumRange;
 	int effectiveRange;
+    Ref<Texture2D> menuIcon;
 
 // protected:
 // 	static void _bind_methods();
@@ -37,11 +38,14 @@ public:
 	String getID();
 	uint8_t getDropWeight();
 	uint8_t getCapacity();
+	Ref<Texture2D> getWeaponMenuIcon();
 
 	void setName(String name);
 	void setID(String id);
 	void setDropWeight(uint8_t dropWeight);
 	void setCapacity(uint8_t value);
+    void set_menu_icon(String path);
+
 
 	int getMaximumRange(Flyable *self);
 	int getEffectiveRange(Flyable *self);

@@ -65,37 +65,50 @@ Flyable *Weapon::deploy(Vehicle *parent, Vehicle *target) {
     return nullptr; 
 }
 
-String Weapon::getName() {
-    return this->name;
-}
+    String Weapon::getName() {
+        return this->name;
+    }
 
-String Weapon::getID() {
-    return this->id;
-}
+    String Weapon::getID() {
+        return this->id;
+    }
 
-uint8_t Weapon::getDropWeight() {
-    return this->dropweight;
-}
+    uint8_t Weapon::getDropWeight() {
+        return this->dropweight;
+    }
 
-uint8_t Weapon::getCapacity() {
-    return this->capacity;
-}
+    uint8_t Weapon::getCapacity() {
+        return this->capacity;
+    }
 
-void Weapon::setName(String name) {
-    this->name = name;
-}
+    Ref<Texture2D> Weapon::getWeaponMenuIcon() {
+        return this->menuIcon;
+    }
 
-void Weapon::setID(String id) {
-    this->id = id;
-}
+    void Weapon::setName(String name) {
+        this->name = name;
+    }
 
-void Weapon::setDropWeight(uint8_t dropWeight) {
-    this->dropweight = dropWeight; 
-}
+    void Weapon::setID(String id) {
+        this->id = id;
+    }
 
-void Weapon::setCapacity(uint8_t value) {
-    this->capacity = value;
-}
+    void Weapon::setDropWeight(uint8_t dropWeight) {
+        this->dropweight = dropWeight; 
+    }
+
+    void Weapon::setCapacity(uint8_t value) {
+        this->capacity = value;
+    }
+
+    void Weapon::set_menu_icon(String path) {
+        Ref<Texture2D> texture = ResourceLoader::get_singleton()->load(path);
+        if (texture.is_valid()) {
+            this->menuIcon = texture;
+        } else {
+            UtilityFunctions::printerr("Failed to load texture: ", path);
+        }
+    }
 
 int Weapon::getMaximumRange(Flyable *self) {
     this->maximumRange = self->calculateMaximumRange();
@@ -115,6 +128,13 @@ Weapon *Weapon::clone() {
     returnValue->setDropWeight(this->getDropWeight());
     returnValue->setID(this->getID());
     returnValue->setName(this->getName());
+    Ref<Texture2D> icon = this->getWeaponMenuIcon();
+    if (!icon.is_null()){
+        returnValue->set_menu_icon(icon->get_path());
+    } else {
+        returnValue->set_menu_icon("");
+    }
+    
 
     return returnValue;
 }

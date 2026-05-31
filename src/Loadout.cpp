@@ -1,5 +1,6 @@
 #include "Loadout.h"
 #include "Weapon.h"
+#include "Globals.h"
 
 void Loadout::_bind_methods() {
     // Binding the weight calculation and getter
@@ -67,6 +68,10 @@ Weapon *godot::Loadout::getWeaponAtIndex(int index) {
 	}
 }
 
+HardPoint *godot::Loadout::getHardpointAtIndex(int index) {
+	return this->hardPoints[index];
+}
+
 void godot::Loadout::setWeaponArraySize(int size) {
 	this->hardPoints.resize(size);
 
@@ -100,4 +105,57 @@ HardPoint *godot::Loadout::calculateBestWeaponToEngageWith(Vehicle *target) {
 }
 
 void godot::Loadout::manualFirePressed(int index) {
+}
+
+void godot::Loadout::setWeaponIcons() {
+    GridContainer* pylonList = GlobalManager::get_pylon_list();
+    
+    if (!pylonList) {
+        UtilityFunctions::printerr("GridContainer pylonList is null!");
+        return;
+    }
+
+    if (pylonList->get_child_count() < this->hardPoints.size()){
+        UtilityFunctions::printerr("Pylon count in UI is smaller than in logic");
+        return;
+    }
+    
+    for (int i = 0; i < this->hardPoints.size(); i++) {
+        
+        if (this->hardPoints[i] == nullptr) {
+            Button* pylonButton = Object::cast_to<Button>(pylonList->get_child(i));
+            if (pylonButton) {
+                pylonButton->set_button_icon(Ref<Texture2D>());
+                pylonButton->set_tooltip_text("Empty");
+            }
+            continue; 
+        }
+
+        Weapon* weapon = this->hardPoints[i]->getEquippedWeapon();
+        
+        if (weapon){
+            UtilityFunctions::print("Weapon fetched");
+            Button* pylonButton = Object::cast_to<Button>(pylonList->get_child(i));
+            
+            if (pylonButton) {
+                pylonButton->set_button_icon(weapon->getWeaponMenuIcon());
+                    pylonButton->set_tooltip_text(String::num(weapon->getCapacity(), 0) + "x " + weapon->getName());
+            }
+        } else {
+            Button* pylonButton = Object::cast_to<Button>(pylonList->get_child(i));
+            if (pylonButton) {
+                pylonButton->set_button_icon(Ref<Texture2D>());
+                pylonButton->set_tooltip_text("Empty");
+            }
+        }
+    }
+}
+
+void godot::Loadout::clearWeaponIcons() {
+	GridContainer* pylonList = GlobalManager::get_pylon_list();
+	for (int i = 0; i < pylonList->get_child_count(); i++) {
+		Button* pylonButton = Object::cast_to<Button>(pylonList->get_child(i));
+		pylonButton->set_tooltip_text("");
+		pylonButton->set_button_icon(Ref<Texture2D>());
+	}
 }
