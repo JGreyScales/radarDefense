@@ -718,7 +718,7 @@ void Flyable::calculateCollisionCourseMarker() {
 		// otherwise it will drift down and fall
 
 		float currentAngle = Math::deg_to_rad(this->get_direction());
-		Vector2 newPosition = this->get_global_position() + Vector2::from_angle(currentAngle) * 1000;
+		Vector2 newPosition = this->get_global_position() + Vector2::from_angle(currentAngle) * (10 * KM_TO_GODOT_UNIT);
 		coastTarget->set_x(newPosition.x);
 		coastTarget->set_y(newPosition.y);
 		coastTarget->set_z(coastAlt);
