@@ -707,10 +707,22 @@ void Flyable::calculateCollisionCourseMarker() {
 	}
 
 	if (!this->get_move_waypoint()) {
+		float coastAlt = this->interceptionTarget->get_z();
 		if (this->interceptionTarget) {
 			memdelete(this->interceptionTarget);
 		}
-		this->interceptionTarget = nullptr;
+		// this->interceptionTarget = nullptr;
+		MapIcon* coastTarget = memnew(MapIcon);
+		
+		// place a new marker infront of it, this is to keep it going straight
+		// otherwise it will drift down and fall
+
+		float currentAngle = Math::deg_to_rad(this->get_direction());
+		Vector2 newPosition = this->get_global_position() + Vector2::from_angle(currentAngle) * (10 * KM_TO_GODOT_UNIT);
+		coastTarget->set_x(newPosition.x);
+		coastTarget->set_y(newPosition.y);
+		coastTarget->set_z(coastAlt);
+		this->interceptionTarget = coastTarget;
 		return;
 	}
 
