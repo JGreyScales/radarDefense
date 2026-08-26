@@ -105,6 +105,19 @@ HardPoint *godot::Loadout::calculateBestWeaponToEngageWith(Vehicle *target) {
 }
 
 void godot::Loadout::manualFirePressed(int index) {
+    // reduce the hardpoint, spawn the object 
+    HardPoint* selectedHardpoint = this->hardPoints.get(index);
+    Weapon* selectedWeapon = selectedHardpoint->getEquippedWeapon();
+
+    if (selectedWeapon->getCapacity() <= 0) {
+        // something has gone wrong, a previous check has failed
+        // resulting in trying to drop a weapon
+        // that no longer 'exists'
+    }
+
+    
+    this->totalLoadoutWeight = this->totalLoadoutWeight - selectedWeapon->getDropWeight();
+    selectedWeapon->setCapacity(selectedWeapon->getCapacity() - 1);
 }
 
 void godot::Loadout::setWeaponIcons() {

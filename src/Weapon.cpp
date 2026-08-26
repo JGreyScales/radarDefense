@@ -98,6 +98,9 @@ Flyable *Weapon::deploy(Vehicle *parent, Vehicle *target) {
     }
 
     void Weapon::setCapacity(uint8_t value) {
+        if (value < 0){
+            value = 0;
+        }
         this->capacity = value;
     }
 
